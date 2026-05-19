@@ -3,92 +3,136 @@
 @section('title', 'Аналитика — Альта Дизайн')
 
 @section('content')
-<div class="stores-page analytics-page">
+<div class="stores-page analytics-page catalog-products-page" data-analytics-page>
+    <h1 class="catalog-section-title">Аналитика</h1>
+
+    <p class="analytics-export-row">
+        <a href="{{ route('analytics.export') }}" class="btn-add">Скачать отчёт по аналитике</a>
+    </p>
 
     <section class="stores-block">
-        <h2>Зарегистрированные пользователи</h2>
-        <p class="analytics-stat">Количество: <strong>{{ $usersCount }}</strong></p>
+        <h2>Самые популярные товары</h2>
+        <p class="analytics-chart-note">По суммарному количеству единиц во всех заказах.</p>
+
+        @if($popularProducts->total() === 0)
+            <p class="analytics-stat">Пока нет данных о продажах.</p>
+        @else
+            <div class="analytics-popular-table-wrap">
+                <table class="data-table analytics-popular-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Фото</th>
+                            <th>Товар</th>
+                            <th>Тип материала</th>
+                            <th>Производитель</th>
+                            <th>Продано, шт.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($popularProducts as $row)
+                            @php
+                                $m = $row['material'];
+                                $rank = ($popularProducts->currentPage() - 1) * $popularProducts->perPage() + $loop->iteration;
+                            @endphp
+                            <tr>
+                                <td>{{ $rank }}</td>
+                                <td class="products-table__img-cell">
+                                    @if($m && $m->image_url)
+                                        <img src="{{ $m->image_url }}" alt="" class="products-table__thumb" width="56" height="56" loading="lazy">
+                                    @else
+                                        <span class="products-table__no-img">—</span>
+                                    @endif
+                                </td>
+                                <td>{{ $m?->product_name ?? ($row['label'] ?? '—') }}</td>
+                                <td>{{ $m?->materialType?->name ?? '—' }}</td>
+                                <td>{{ $m?->manufacturer?->name ?? '—' }}</td>
+                                <td><strong>{{ number_format((int) $row['sold_qty'], 0, '.', ' ') }}</strong></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            @if($popularProducts->hasPages())
+                <div class="products-pagination analytics-popular-pagination">
+                    {{ $popularProducts->links('pagination::default') }}
+                </div>
+            @endif
+        @endif
     </section>
 
     <section class="stores-block">
-        <h2>Продажи</h2>
+        <h2>Посещаемость сайта</h2>
+        <p class="analytics-chart-note">Посещения пользователей по месяцам за {{ $chartYear }} год</p>
+        <div class="analytics-visits-chart" role="img" aria-label="График посещаемости сайта по месяцам">
+            <div class="analytics-visits-chart__legend">
+                <span class="analytics-visits-chart__legend-item"><i style="background:#FF8C6D"></i> Посещения пользователей</span>
+            </div>
+            <svg class="analytics-visits-chart__svg js-analytics-visits-svg" viewBox="0 0 900 280" preserveAspectRatio="none"></svg>
+        </div>
+        <script type="application/json" id="analytics-visits-data">@json($siteVisitsByMonth)</script>
+    </section>
 
-        <form method="GET" action="{{ route('analytics.index') }}" class="analytics-filter">
-            <div class="form-group">
-                <label>Период</label>
-                <select name="period_type" id="period-type" class="period-select">
-                    <option value="all" {{ $periodType === 'all' ? 'selected' : '' }}>За весь период</option>
-                    <option value="day" {{ $periodType === 'day' ? 'selected' : '' }}>День</option>
-                    <option value="month" {{ $periodType === 'month' ? 'selected' : '' }}>Месяц</option>
-                    <option value="year" {{ $periodType === 'year' ? 'selected' : '' }}>Год</option>
-                </select>
+    <section class="stores-block analytics-devices-block">
+        <div class="analytics-devices-block__header">
+            <div>
+                <h2>Тип устройства</h2>
+                <p class="analytics-chart-note analytics-chart-note--left">Визиты за {{ $chartYear }} год</p>
+                @if(collect($deviceTypes)->sum('count') === 0)
+                    <p class="analytics-chart-note analytics-chart-note--left">Данные появятся после посещений сайта пользователями.</p>
+                @endif
             </div>
-            <div class="form-group period-day" style="display: {{ $periodType === 'day' ? 'block' : 'none' }};">
-                <label>День</label>
-                <input type="number" name="day" min="1" max="31" value="{{ $day }}">
-            </div>
-            <div class="form-group period-month" style="display: {{ in_array($periodType, ['day', 'month']) ? 'block' : 'none' }};">
-                <label>Месяц</label>
-                <select name="month">
-                    @php $months = [1=>'Январь',2=>'Февраль',3=>'Март',4=>'Апрель',5=>'Май',6=>'Июнь',7=>'Июль',8=>'Август',9=>'Сентябрь',10=>'Октябрь',11=>'Ноябрь',12=>'Декабрь']; @endphp
-                    @foreach ($months as $m => $name)
-                        <option value="{{ $m }}" {{ $month == $m ? 'selected' : '' }}>{{ $name }}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="form-group period-year" style="display: {{ in_array($periodType, ['day', 'month', 'year']) ? 'block' : 'none' }};">
-                <label>Год</label>
-                <select name="year">
-                    @for ($y = now()->year; $y >= now()->year - 5; $y--)
-                        <option value="{{ $y }}" {{ $year == $y ? 'selected' : '' }}>{{ $y }}</option>
-                    @endfor
-                </select>
-            </div>
-            <button type="submit" class="btn-add">Применить</button>
-        </form>
+        </div>
+        <div class="analytics-devices-layout">
+            @php
+                $deviceVisitsTotal = collect($deviceTypes)->sum('count');
+                $donutOffset = 0;
+                $donutGradient = [];
+                foreach ($deviceTypes as $device) {
+                    if ($device['percent'] <= 0) {
+                        continue;
+                    }
+                    $donutGradient[] = $device['color'].' '.$donutOffset.'% '.($donutOffset + $device['percent']).'%';
+                    $donutOffset += $device['percent'];
+                }
+            @endphp
+            <div
+                class="analytics-donut{{ $deviceVisitsTotal === 0 ? ' analytics-donut--empty' : '' }}"
+                @if($deviceVisitsTotal > 0)
+                    style="background: conic-gradient({{ implode(', ', $donutGradient) }});"
+                @endif
+                role="img"
+                aria-label="Распределение визитов по типу устройства"
+            ></div>
+            <ul class="analytics-donut-legend">
+                @foreach($deviceTypes as $device)
+                    <li class="analytics-donut-legend__item">
+                        <span class="analytics-donut-legend__dot" style="background: {{ $device['color'] }}"></span>
+                        <span class="analytics-donut-legend__label">{{ $device['label'] }}</span>
+                        <span class="analytics-donut-legend__value">{{ number_format($device['percent'], $device['percent'] < 1 ? 2 : 1, '.', '') }}%</span>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </section>
 
-        <p class="analytics-stat">Количество продаж: <strong>{{ $salesCount }}</strong></p>
-        <p class="analytics-stat">Суммарное количество товаров: <strong>{{ $totalQuantity }}</strong></p>
-
-        <table class="data-table catalogue-table">
-            <thead>
-                <tr>
-                    <th>Дата</th>
-                    <th>Материал</th>
-                    <th>Склад</th>
-                    <th>Количество</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($sales as $sale)
-                    <tr>
-                        <td>{{ $sale->sale_date->format('d.m.Y') }}</td>
-                        <td>{{ $sale->material->display_name ?? '—' }}</td>
-                        <td>{{ $sale->warehouse->name ?? '—' }}</td>
-                        <td>{{ $sale->quantity }}</td>
-                    </tr>
-                @empty
-                    <tr class="empty-row"><td colspan="4">Нет продаж за выбранный период.</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+    <section class="stores-block">
+        <h2>Количество продаж</h2>
+        <p class="analytics-chart-note">Оформленные заказы по месяцам за {{ $chartYear }} год</p>
+        <div class="analytics-reg-chart analytics-reg-chart--sales analytics-sales-chart" role="img" aria-label="График количества продаж по месяцам">
+            @foreach($salesByMonth as $row)
+                @php
+                    $h = $maxMonthlySales > 0 ? round(($row['count'] / $maxMonthlySales) * 100) : 0;
+                @endphp
+                <div class="analytics-reg-chart__col">
+                    <div class="analytics-reg-chart__bar-wrap">
+                        <span class="analytics-reg-chart__value">{{ $row['count'] }}</span>
+                        <div class="analytics-reg-chart__bar" style="height: {{ $h }}%;"></div>
+                    </div>
+                    <span class="analytics-reg-chart__month">{{ $row['label'] }}</span>
+                </div>
+            @endforeach
+        </div>
     </section>
 </div>
-
-<script>
-(function() {
-    const periodType = document.getElementById('period-type');
-    const dayBlock = document.querySelector('.period-day');
-    const monthBlock = document.querySelector('.period-month');
-    const yearBlock = document.querySelector('.period-year');
-
-    function toggle() {
-        const v = periodType.value;
-        dayBlock.style.display = v === 'day' ? 'block' : 'none';
-        monthBlock.style.display = (v === 'day' || v === 'month') ? 'block' : 'none';
-        yearBlock.style.display = (v === 'day' || v === 'month' || v === 'year') ? 'block' : 'none';
-    }
-    periodType.addEventListener('change', toggle);
-})();
-</script>
 @endsection

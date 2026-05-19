@@ -13,7 +13,7 @@
                 @endforeach
             </ul>
         @endif
-        <form method="POST" action="{{ route('register') }}" class="auth-form">
+        <form method="POST" action="{{ route('register.post') }}" class="auth-form">
             @csrf
             <div class="form-group">
                 <label for="name">Имя</label>
@@ -23,14 +23,19 @@
                 <label for="email">Email</label>
                 <input type="email" id="email" name="email" value="{{ old('email') }}" required>
             </div>
-            <div class="form-group">
-                <label for="password">Пароль</label>
-                <input type="password" id="password" name="password" required>
-            </div>
-            <div class="form-group">
-                <label for="password_confirmation">Подтверждение пароля</label>
-                <input type="password" id="password_confirmation" name="password_confirmation" required>
-            </div>
+            @include('partials.auth-password-input', [
+                'inputId' => 'password',
+                'inputName' => 'password',
+                'label' => 'Пароль',
+                'showHint' => true,
+                'hintId' => 'password-hint',
+            ])
+            @include('partials.auth-password-input', [
+                'inputId' => 'password_confirmation',
+                'inputName' => 'password_confirmation',
+                'label' => 'Повторите пароль',
+                'autocomplete' => 'new-password',
+            ])
             <button type="submit" class="btn-auth">Зарегистрироваться</button>
         </form>
         <p class="auth-link"><a href="{{ route('login') }}">Уже есть аккаунт? Войти</a></p>

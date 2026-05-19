@@ -54,9 +54,10 @@
     </section>
 
     <section class="stores-block stores-block--creator-main">
-        <h2 class="creator-heading-center">Добавить материал и производителя</h2>
-        <div class="creator-dual-forms">
-            <form method="POST" action="{{ route('products.material-types.store') }}" class="form-inline form-inline--plain creator-add-form creator-add-form--single creator-dual-forms__item">
+        <section class="stores-block stores-block--creator-product-box creator-panel">
+            <h2 class="creator-heading-center">Добавить материал и производителя</h2>
+            <div class="creator-dual-forms creator-dual-forms--inline">
+            <form method="POST" action="{{ route('products.material-types.store') }}" class="form-inline form-inline--plain creator-add-form creator-dual-forms__item creator-dual-forms__item--material">
                 @csrf
                 <div class="form-group">
                     <label>Название материала</label>
@@ -64,7 +65,7 @@
                 </div>
                 <button type="submit" class="btn-add">Добавить материал</button>
             </form>
-            <form method="POST" action="{{ route('products.manufacturers.store') }}" enctype="multipart/form-data" class="form-inline form-inline--plain creator-add-form creator-add-form--single creator-dual-forms__item">
+            <form method="POST" action="{{ route('products.manufacturers.store') }}" enctype="multipart/form-data" class="form-inline form-inline--plain creator-add-form creator-dual-forms__item creator-dual-forms__item--manufacturer">
             @csrf
             <div class="form-group">
                 <label>Название производителя</label>
@@ -80,11 +81,13 @@
             </div>
             <button type="submit" class="btn-add">Добавить производителя</button>
             </form>
-        </div>
+            </div>
+        </section>
 
-        <h2 class="creator-section-spaced creator-heading-center">Добавить раздел для нового материала</h2>
-        <p class="home-slides-hint creator-heading-center">Новый раздел появится на странице «Продукция».</p>
-        <form method="POST" action="{{ route('products.catalog-pages.store') }}" enctype="multipart/form-data" class="creator-catalog-page-form">
+        <section class="stores-block stores-block--creator-product-box creator-panel creator-panel--catalog-page">
+            <h2 class="creator-heading-center">Добавить раздел для нового материала</h2>
+            <p class="home-slides-hint creator-heading-center">Новый раздел появится на странице «Продукция».</p>
+            <form method="POST" action="{{ route('products.catalog-pages.store') }}" enctype="multipart/form-data" class="creator-catalog-page-form">
             @csrf
             <div class="creator-catalog-page-form__media">
                 <div class="creator-catalog-page-preview js-catalog-page-preview" aria-hidden="true">
@@ -103,16 +106,19 @@
             </div>
             <div class="creator-catalog-page-form__fields">
                 <div class="form-group">
-                    <label>Название материала (заголовок раздела)</label>
-                    <input type="text" name="name" value="{{ old('name') }}" placeholder="Напр. Новый фасад" required>
+                    <label class="creator-catalog-page-form__title-label">Название материала (заголовок раздела)</label>
+                    <input type="text" name="name" value="{{ old('name') }}" placeholder="Напр. Новый фасад" class="creator-field-input" required>
                 </div>
                 <div class="creator-catalog-page-form__actions">
                     <button type="submit" class="btn-add">Добавить страницу</button>
                 </div>
             </div>
         </form>
-        <h2 class="creator-section-spaced">Удалить материал или производителя</h2>
-        <div class="creator-delete-grid">
+        </section>
+
+        <section class="stores-block stores-block--creator-product-box creator-panel creator-panel--delete">
+            <h2 class="creator-heading-center">Удалить материал или производителя</h2>
+            <div class="creator-delete-grid">
             <div class="creator-delete-col">
                 <h3 class="creator-delete-col__title">Выберите материал</h3>
                 <div class="creator-combo" data-combo-role="material-type">
@@ -137,7 +143,8 @@
                     <button type="submit" class="btn-creator-danger" disabled>Удалить</button>
                 </form>
             </div>
-        </div>
+            </div>
+        </section>
 
         <h2 class="creator-section-spaced">Все товары</h2>
         <form method="GET" action="{{ route('products.index') }}" class="products-filter-bar form-inline form-inline--plain">
@@ -309,7 +316,7 @@
                             <form method="POST" action="{{ route('products.catalog-pages.update', $page) }}" enctype="multipart/form-data" class="catalog-page-edit-form">
                                 @csrf
                                 @method('PUT')
-                                <input type="text" name="name" value="{{ $page->name }}" required>
+                                <input type="text" name="name" value="{{ $page->name }}" class="creator-field-input" required>
                                 <label class="creator-file">
                                     <span class="creator-file__btn creator-file__btn--slide">Выбрать файл</span>
                                     <span class="creator-file__name js-creator-file-name">Файл не выбран</span>

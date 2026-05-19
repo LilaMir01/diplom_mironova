@@ -3819,6 +3819,16 @@ body.has-mobile-nav-open {
     color: var(--color-primary);
 }
 
+.btn-add--danger {
+    background: #dc2626;
+    color: var(--color-white);
+}
+
+.btn-add--danger:hover {
+    background: #b91c1c;
+    color: var(--color-white);
+}
+
 .error-page {
     display: flex;
     justify-content: center;
@@ -5129,30 +5139,88 @@ body.has-mobile-nav-open {
     flex-direction: column;
     gap: 1rem;
     margin-bottom: 2rem;
-    max-width: 960px;
-    margin-left: auto;
-    margin-right: auto;
+    width: 100%;
 }
 
 .director-staff-credentials-row {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-end;
-    gap: 1rem 1.25rem;
-    padding: 1rem 1.1rem;
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    gap: 1.25rem;
+    width: 100%;
+    padding: 1rem 1.25rem;
+    background: #f8fafc;
+    border-radius: 8px;
+    box-sizing: border-box;
 }
 
 .director-staff-credentials-row__form {
-    flex: 1 1 auto;
+    flex: 1 1 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.25rem;
     margin: 0;
+    padding: 0;
+    background: transparent;
+    min-width: min(100%, 20rem);
+}
+
+.director-staff-credentials-row__form.form-inline {
+    margin-bottom: 0;
+    padding: 0;
+}
+
+.director-staff-credentials-row__form .form-group {
+    flex: 1 1 0;
+    min-width: 10rem;
+    margin-bottom: 0;
+}
+
+.director-staff-credentials-row__form .form-group input[type="email"],
+.director-staff-credentials-row__form .form-group input[type="password"] {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.director-staff-credentials-row__save,
+.director-staff-credentials-row__delete .btn-add {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .director-staff-credentials-row__delete {
     margin: 0;
-    flex-shrink: 0;
+    flex: 0 0 auto;
+}
+
+.director-staff-create-form {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1.25rem;
+    box-sizing: border-box;
+}
+
+.director-staff-create-form .form-group {
+    flex: 1 1 0;
+    min-width: 10rem;
+    margin-bottom: 0;
+}
+
+.director-staff-create-form .form-group select,
+.director-staff-create-form .form-group input[type="email"],
+.director-staff-create-form .form-group input[type="password"] {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.director-staff-create-form__submit {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .manager-orders-toolbar {
@@ -5275,7 +5343,6 @@ body.has-mobile-nav-open {
     border: 1px solid #e5e7eb;
     border-radius: 6px;
     font-family: inherit;
-    min-width: 12rem;
 }
 
 .cart-payment-page {

@@ -73,6 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initCreatorTableSearch();
     initManagerClientSearch();
     initDirectorCredentialsConfirm();
+    initDirectorStaffDeleteConfirm();
 
     if (window.location.hash === '#creator-product-form') {
         requestAnimationFrame(() => {
@@ -993,6 +994,60 @@ function initDirectorCredentialsConfirm() {
     btnNo?.addEventListener('click', () => {
         pendingForm = null;
         backdrop.classList.remove('open');
+    });
+
+    btnYes?.addEventListener('click', () => {
+        if (pendingForm) {
+            const f = pendingForm;
+            pendingForm = null;
+            backdrop.classList.remove('open');
+            f.submit();
+        }
+    });
+}
+
+function initDirectorStaffDeleteConfirm() {
+    const forms = document.querySelectorAll('form.js-director-staff-delete-form');
+    if (forms.length === 0) {
+        return;
+    }
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'confirm-modal-backdrop';
+    backdrop.innerHTML = `
+        <div class="confirm-modal">
+            <p>Подтвердить удаление сотрудника</p>
+            <div class="confirm-modal-buttons">
+                <button type="button" class="btn-modal-confirm" id="directorStaffDeleteConfirmYes">Да</button>
+                <button type="button" class="btn-modal-cancel" id="directorStaffDeleteConfirmNo">Нет</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const btnYes = document.getElementById('directorStaffDeleteConfirmYes');
+    const btnNo = document.getElementById('directorStaffDeleteConfirmNo');
+    let pendingForm = null;
+
+    forms.forEach((form) => {
+        const trigger = form.querySelector('.js-director-staff-delete-trigger');
+        trigger?.addEventListener('click', (e) => {
+            e.preventDefault();
+            pendingForm = form;
+            backdrop.classList.add('open');
+        });
+    });
+
+    btnNo?.addEventListener('click', () => {
+        pendingForm = null;
+        backdrop.classList.remove('open');
+    });
+
+    backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+            pendingForm = null;
+            backdrop.classList.remove('open');
+        }
     });
 
     btnYes?.addEventListener('click', () => {
